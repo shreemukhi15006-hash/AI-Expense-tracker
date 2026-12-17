@@ -1,0 +1,836 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Expense Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #0b1120;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #00d6c9;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            color: #e2e8f0;
+            font-size: 21px;
+        }
+
+        h3 {
+            color: #00d6c9;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        .logout {
+            color: #00d6c9;
+            text-decoration: none;
+            border: 1px solid #00d6c9;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .logout:hover {
+            background: #00d6c9;
+            color: #08111f;
+        }
+
+        .card {
+            background: #172338;
+            padding: 25px;
+            border: 1px solid #26364d;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: linear-gradient(145deg, #192a40, #172338);
+            border: 1px solid #26364d;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .stat p {
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .stat h2 {
+            color: #00d6c9;
+            font-size: 25px;
+            margin: 0;
+        }
+
+        input {
+            padding: 13px;
+            margin: 8px 5px 8px 0;
+            background: #0b1120;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 8px;
+            max-width: 100%;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        button {
+            padding: 13px 20px;
+            background: #00d6c9;
+            color: #08111f;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #00b9ad;
+        }
+
+        .secondary {
+            background: #334155;
+            color: white;
+        }
+
+        .secondary:hover {
+            background: #475569;
+        }
+
+        .bar {
+            background: #334155;
+            height: 13px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress {
+            background: linear-gradient(90deg, #00d6c9, #38bdf8);
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            background: #172338;
+            border: 1px solid #26364d;
+            border-radius: 15px;
+            padding: 23px;
+            min-width: 0;
+        }
+
+        .feature p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .feature-icon {
+            font-size: 30px;
+        }
+
+        .highlight {
+            color: #00d6c9;
+            font-weight: bold;
+        }
+
+        .message {
+            background: #334155;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .alert {
+            background: #42252b;
+            border: 1px solid #ef4444;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            color: #fecaca;
+        }
+
+        .good {
+            color: #4ade80;
+        }
+
+        .voice-box {
+            text-align: center;
+            padding: 20px;
+            background: #101c30;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        #voiceStatus {
+            color: #94a3b8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            color: #00d6c9;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .challenge-input {
+            width: 180px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        @media(max-width: 850px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .grid, .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            input {
+                width: 100%;
+                margin: 8px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <header>
+        <div>
+            <h1>✦ AI Expense Tracker</h1>
+            <p class="subtitle">
+                Welcome back, {{ request.user.username }}!
+            </p>
+            <p class="subtitle" id="today"></p>
+        </div>
+
+        <a class="logout" href="{% url 'logout' %}">
+            Logout ↗
+        </a>
+    </header>
+
+    {% for message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="grid">
+
+        <div class="stat">
+            <p>💸 Monthly Spending</p>
+            <h2>₹{{ total|default:0 }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>🎯 Monthly Budget</p>
+            <h2>
+                {% if budget %}
+                    ₹{{ budget.monthly_limit }}
+                {% else %}
+                    Not Set
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="stat">
+            <p>💰 Remaining Budget</p>
+            <h2>
+                {% if budget %}
+                    ₹{{ remaining }}
+                {% else %}
+                    --
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="stat">
+            <p>📈 Predicted Spending</p>
+            <h2 id="prediction">Calculating...</h2>
+        </div>
+
+    </div>
+
+    <!-- BUDGET -->
+
+    <div class="card">
+
+        <h2>🎯 Monthly Spending Limit</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="budget">
+
+            <input
+                type="number"
+                name="monthly_limit"
+                placeholder="Enter monthly limit"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <button type="submit">Set Budget</button>
+        </form>
+
+        {% if budget %}
+
+            <h3>₹{{ total }} spent out of ₹{{ budget.monthly_limit }}</h3>
+
+            <div class="bar">
+                <div class="progress"
+                     style="width: {% if budget_percent > 100 %}100{% else %}{{ budget_percent }}{% endif %}%;">
+                </div>
+            </div>
+
+            <p>Budget used: {{ budget_percent }}%</p>
+
+            {% if remaining < 0 %}
+                <p style="color:#ff7070">
+                    ⚠ Your monthly budget has been exceeded!
+                </p>
+            {% elif remaining == 0 %}
+                <p style="color:#ffcc66">
+                    You have reached your budget limit.
+                </p>
+            {% else %}
+                <p class="good">
+                    ✓ You are within your monthly budget!
+                </p>
+            {% endif %}
+
+        {% else %}
+            <p class="subtitle">
+                Please set your monthly budget first.
+            </p>
+        {% endif %}
+
+    </div>
+
+    <!-- ADD EXPENSE -->
+
+    <div class="card">
+
+        <h2>➕ Add New Expense</h2>
+
+        <form method="POST" id="expenseForm">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="expense">
+
+            <input
+                type="text"
+                name="description"
+                id="description"
+                placeholder="Expense description"
+                required
+            >
+
+            <input
+                type="number"
+                name="amount"
+                id="amount"
+                placeholder="Amount (₹)"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <button type="submit">Add Expense</button>
+        </form>
+
+        <!-- VOICE ENTRY -->
+
+        <div class="voice-box">
+
+            <div class="feature-icon">🎙️</div>
+
+            <h3>Voice Expense Assistant</h3>
+
+            <p class="subtitle">
+                Speak your expense instead of typing it!
+            </p>
+
+            <button type="button" id="voiceButton">
+                🎤 Start Speaking
+            </button>
+
+            <p id="voiceStatus">
+                Example: I spent 250 rupees on groceries.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- AI FEATURES -->
+
+    <div class="feature-grid">
+
+        <div class="feature">
+            <div class="feature-icon">🧠</div>
+            <h2>Your Spending Personality</h2>
+
+            <h3 id="personality">Analysing...</h3>
+
+            <p id="personalityText">
+                Your spending habits will appear here.
+            </p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🚨</div>
+            <h2>Unusual Spending Detector</h2>
+
+            <p id="alertText">
+                Checking your expenses...
+            </p>
+        </div>
+
+    </div>
+
+    <!-- SAVINGS CHALLENGE -->
+
+    <div class="card" style="margin-top:25px;">
+
+        <h2>🏆 Savings Challenge</h2>
+
+        <p class="subtitle">
+            Set a savings goal and track your progress!
+        </p>
+
+        <input
+            type="number"
+            id="savingGoal"
+            class="challenge-input"
+            placeholder="Savings goal (₹)"
+            min="1"
+        >
+
+        <input
+            type="number"
+            id="savedAmount"
+            class="challenge-input"
+            placeholder="Already saved (₹)"
+            min="0"
+        >
+
+        <button type="button" onclick="updateChallenge()">
+            Update Challenge
+        </button>
+
+        <h3 id="challengeMessage">
+            Start your savings journey today!
+        </h3>
+
+        <div class="bar">
+            <div class="progress" id="savingProgress"
+                 style="width:0%">
+            </div>
+        </div>
+
+        <p id="savingPercentage">0% completed</p>
+
+    </div>
+
+    <!-- EXPENSE HISTORY -->
+
+    <div class="card">
+
+        <h2>📋 Expense History</h2>
+
+        <div class="table-wrap">
+
+            <table id="expenseTable">
+
+                <tr>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+
+                {% for expense in expenses %}
+
+                <tr class="expense-row"
+                    data-amount="{{ expense.amount }}"
+                    data-description="{{ expense.description }}">
+
+                    <td>{{ expense.description }}</td>
+                    <td>₹{{ expense.amount }}</td>
+                    <td>{{ expense.date }}</td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">No expenses added yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <footer>
+        AI Expense Tracker | Spend Smart. Save Better. 💚
+    </footer>
+
+</div>
+
+<script>
+
+    // CURRENT DATE
+
+    document.getElementById("today").innerText =
+        new Date().toDateString();
+
+
+    // VOICE EXPENSE ENTRY
+
+    const voiceButton = document.getElementById("voiceButton");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+
+        const recognition = new SpeechRecognition();
+
+        recognition.lang = "en-IN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        voiceButton.addEventListener("click", function() {
+
+            voiceStatus.innerText = "🎙️ Listening...";
+
+            try {
+                recognition.start();
+            } catch (error) {
+                voiceStatus.innerText =
+                    "Please wait and try again.";
+            }
+
+        });
+
+        recognition.onresult = function(event) {
+
+            const speech =
+                event.results[0][0].transcript;
+
+            voiceStatus.innerText =
+                "You said: " + speech;
+
+            const amountMatch =
+                speech.match(/(?:rs\.?|rupees?|inr)?\s*(\d+(?:\.\d+)?)/i);
+
+            if (amountMatch) {
+
+                document.getElementById("amount").value =
+                    amountMatch[1];
+
+                let description = speech
+                    .replace(amountMatch[0], "")
+                    .replace(/\b(spent|spend|paid|pay|for|on|rupees?|rs|inr)\b/gi, "")
+                    .trim();
+
+                if (description) {
+                    document.getElementById("description").value =
+                        description;
+                }
+
+                voiceStatus.innerText =
+                    "✓ Expense details filled! Check them and click Add Expense.";
+
+            } else {
+
+                voiceStatus.innerText =
+                    "Amount not detected. Please try again.";
+
+            }
+
+        };
+
+        recognition.onerror = function(event) {
+    voiceStatus.innerText = "Speech error: " + event.error;
+};
+
+    } else {
+
+        voiceButton.disabled = true;
+
+        voiceStatus.innerText =
+            "Speech recognition is not supported in this browser. Try Chrome or Edge.";
+
+    }
+
+       
+// SPENDING PERSONALITY
+
+const rows = document.querySelectorAll(".expense-row");
+
+let expensesData = [];
+
+rows.forEach(function(row) {
+    expensesData.push({
+        amount: Number(row.dataset.amount),
+        description: row.dataset.description.toLowerCase()
+    });
+});
+
+let totalSpent = expensesData.reduce(
+    (sum, expense) => sum + expense.amount, 0
+);
+
+if (expensesData.length > 0 && totalSpent > 0) {
+
+    let food = 0;
+    let shopping = 0;
+    let savingsRelated = 0;
+    let largeExpenses = 0;
+
+    expensesData.forEach(function(expense) {
+
+        if (/food|restaurant|grocery|swiggy|zomato|lunch|dinner|snack/.test(expense.description)) {
+            food += expense.amount;
+        }
+
+        if (/shopping|clothes|fashion|amazon|flipkart/.test(expense.description)) {
+            shopping += expense.amount;
+        }
+
+        if (/saving|investment/.test(expense.description)) {
+            savingsRelated += expense.amount;
+        }
+
+        if (expense.amount > totalSpent * 0.5) {
+            largeExpenses++;
+        }
+    });
+
+    let personality = "🌟 Balanced Spender";
+    let explanation = "Your expenses are spread across different categories.";
+
+    if (food / totalSpent > 0.4) {
+        personality = "🍕 Foodie Spender";
+        explanation = "You spend a major portion of your money on food and dining!";
+    }
+    else if (shopping / totalSpent > 0.4) {
+        personality = "🛍️ Shopping Lover";
+        explanation = "Shopping takes up a major part of your spending.";
+    }
+    else if (savingsRelated / totalSpent > 0.3) {
+        personality = "💰 Smart Planner";
+        explanation = "Your entries show a strong focus on savings and investments.";
+    }
+    else if (largeExpenses >= 2) {
+        personality = "⚡ Big Spender";
+        explanation = "You have recorded some particularly large expenses. Keep an eye on them!";
+    }
+
+    document.getElementById("personality").innerText = personality;
+
+    document.getElementById("personalityText").innerText = explanation;
+
+} else {
+    document.getElementById("personality").innerText = "🌱 Waiting for Data";
+    document.getElementById("personalityText").innerText =
+        "Add some expenses to discover your spending personality!";
+}
+
+
+
+    // FUTURE EXPENSE PREDICTION
+
+    const today = new Date();
+
+    const currentDay = today.getDate();
+
+    const daysInMonth = new Date(
+        today.getFullYear(),
+        today.getMonth() + 1,
+        0
+    ).getDate();
+
+    const predicted =
+        currentDay > 0
+        ? (totalSpent / currentDay) * daysInMonth
+        : 0;
+
+    document.getElementById("prediction").innerText =
+        "₹" + predicted.toFixed(0);
+
+
+    // UNUSUAL SPENDING DETECTOR
+
+    const alertText = document.getElementById("alertText");
+
+    if (expensesData.length >= 2) {
+
+        const average = totalSpent / expensesData.length;
+
+        const unusual = expensesData.filter(function(expense) {
+            return expense.amount > average * 2;
+        });
+
+        if (unusual.length > 0) {
+
+            alertText.innerHTML =
+                "⚠️ You have " + unusual.length +
+                " expense(s) significantly higher than your average recorded expense. Review your expense history.";
+
+        } else {
+
+            alertText.innerText =
+                "✓ No unusually high expenses detected compared with your recorded average.";
+
+        }
+
+    } else {
+
+        alertText.innerText =
+            "Add at least two expenses to start checking spending patterns.";
+
+    }
+
+
+    // SAVINGS CHALLENGE
+
+    const goalInput = document.getElementById("savingGoal");
+    const savedInput = document.getElementById("savedAmount");
+
+    goalInput.value = localStorage.getItem("savingGoal") || "";
+    savedInput.value = localStorage.getItem("savedAmount") || "";
+
+    function updateChallenge() {
+
+        const goal = Number(goalInput.value);
+        const saved = Number(savedInput.value);
+
+        if (goal <= 0 || saved < 0 || saved > goal) {
+            alert("Enter a valid goal and saved amount. Savings cannot exceed the goal.");
+            return;
+        }
+
+        localStorage.setItem("savingGoal", goal);
+        localStorage.setItem("savedAmount", saved);
+
+        const percentage = Math.min(
+            (saved / goal) * 100, 100
+        );
+
+        document.getElementById("savingProgress").style.width =
+            percentage + "%";
+
+        document.getElementById("savingPercentage").innerText =
+            percentage.toFixed(1) + "% completed";
+
+        if (saved >= goal) {
+
+            document.getElementById("challengeMessage").innerText =
+                "🏆 Congratulations! You completed your savings challenge!";
+
+        } else {
+
+            document.getElementById("challengeMessage").innerText =
+                "You have saved ₹" + saved +
+                " out of ₹" + goal +
+                ". Keep going!";
+
+        }
+
+    }
+
+    if (goalInput.value && savedInput.value) {
+        updateChallenge();
+    }
+
+</script>
+
+</body>
+</html>
+

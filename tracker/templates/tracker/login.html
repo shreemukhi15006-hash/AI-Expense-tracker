@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - AI Expense Tracker</title>
+
+    <style>
+        body {
+            background: #101827;
+            color: white;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .box {
+            background: #1e293b;
+            padding: 35px;
+            border-radius: 15px;
+            width: 320px;
+        }
+
+        h1 { color: #00d6c9; }
+
+        input {
+            width: 94%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #00d6c9;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        a { color: #00d6c9; }
+
+        #faceStatus {
+            color: #00d6c9;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h1>Welcome Back!</h1>
+    <p>Login to your expense tracker</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="hidden" name="next"
+               value="{{ request.GET.next|default:'' }}">
+
+        <input type="text"
+               name="username"
+               placeholder="Username"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Password"
+               required>
+
+        <button type="submit">Login</button>
+    </form>
+    <p style="text-align: center; margin-top: 20px;">
+    Not a member?
+    <a href="{% url 'register' %}" style="color: #00d6c9;">
+        Sign up here
+    </a>
+</p>
+
+    <div style="margin-top:20px; text-align:center;">
+        <hr>
+        <h3>Or Login With Face</h3>
+
+        <video id="faceVideo"
+               width="300"
+               height="220"
+               autoplay
+               playsinline>
+        </video>
+
+        <br><br>
+
+        <button type="button" onclick="startFaceLoginCamera()">
+            Start Face Camera
+        </button>
+
+        <br><br>
+
+        <button type="button" onclick="loginWithFace()">
+            Login With Face
+        </button>
+
+        <p id="faceStatus"></p>
+
+        <canvas id="faceCanvas"
+                width="400"
+                height="300"
+                hidden>
+        </canvas>
+    </div>
+
+</div>
+
+<script>
+
+let faceStream;
+
+async function startFaceLoginCamera() {
+    try {
+        faceStream = await navigator.mediaDevices.getUserMedia({
+            video: true
+        });
+
+        document.getElementById("faceVideo").srcObject = faceStream;
+
+        document.getElementById("faceStatus").innerText =
+            "Camera started! Look at the camera.";
+
+    } catch (error) {
+        alert("Camera error: " + error.message);
+    }
+}
+
+async function loginWithFace() {
+
+    if (!faceStream) {
+        alert("Please start the camera first!");
+        return;
+    }
+
+    const video = document.getElementById("faceVideo");
+    const canvas = document.getElementById("faceCanvas");
+    const context = canvas.getContext("2d");
+
+    context.drawImage(video, 0, 0, 400, 300);
+
+    canvas.toBlob(async function(blob) {
+
+        if (!blob) {
+            alert("Could not capture image.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("face_image", blob, "face.jpg");
+
+        const csrfToken = document.querySelector(
+            '[name="csrfmiddlewaretoken"]'
+        ).value;
+
+        document.getElementById("faceStatus").innerText =
+            "Checking your face...";
+
+        try {
+
+            const response = await fetch(
+                "{% url 'face_login' %}",
+                {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            document.getElementById("faceStatus").innerText =
+                result.message || result.error || "Something went wrong.";
+
+            if (response.ok && result.redirect) {
+                window.location.href = result.redirect;
+            }
+
+        } catch (error) {
+
+            document.getElementById("faceStatus").innerText =
+                "Login failed: " + error.message;
+
+        }
+
+    }, "image/jpeg");
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - AI Expense Tracker</title>
+    <style>
+        body {
+            background: #101827;
+            color: white;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .box {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 15px;
+            width: 350px;
+        }
+
+        h1 { color: #00d6c9; }
+
+        input {
+            width: 94%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #00d6c9;
+            border: none;
+            cursor: pointer;
+        }
+
+        a { color: #00d6c9; }
+
+        .errorlist { color: #ff8080; }
+    </style>
+</head>
+
+<body>
+<div class="box">
+
+    <h1>Create Account</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p>Already registered?
+        <a href="{% url 'login' %}">Login here</a>
+    </p>
+
+</div>
+</body>
+</html>
